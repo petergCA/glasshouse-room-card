@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '1.4.2';
+  const VERSION = '1.4.3';
   const NUMBER_DOMAINS = new Set(['number', 'input_number']);
   const TAG = 'glasshouse-room-card';
 
@@ -183,6 +183,8 @@
     }
     @container gh-room (min-width: 520px) { .grid.auto { --cols: 3; } }
     @container gh-room (min-width: 860px) { .grid.auto { --cols: 4; } }
+    /* 4 or 8 devices: skip 3 columns (it leaves a lone tile on the last row) and go 4 wide as soon as they fit */
+    @container gh-room (min-width: 560px) { .grid.auto.q4 { --cols: 4; } }
     .pill {
       --accent: var(--gh-neutral);
       position: relative; display: flex; align-items: center; gap: 10px;
@@ -684,7 +686,8 @@
       const head = h('div', { class: 'head' }, [roomIc, titles, tools]);
 
       // grid
-      const grid = h('div', { class: c.columns === 'auto' ? 'grid auto' : 'grid' });
+      const nUnique = new Set(c.entities.map((e) => e.entity)).size;
+      const grid = h('div', { class: c.columns === 'auto' ? `grid auto${nUnique % 4 === 0 && nUnique % 3 !== 0 ? ' q4' : ''}` : 'grid' });
       if (c.columns !== 'auto') grid.style.setProperty('--cols', String(c.columns));
       for (const ent of c.entities) {
         if (this._pills.has(ent.entity)) continue; // ignore duplicates
